@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency %}
+
+{% block title %}My Orders - Furniture Store{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-shopping-bag me-2"></i>My Orders</h2>
+        </div>
+    </div>
+
+    {% if orders %}
+    <div class="row">
+        {% for order in orders %}
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <h6 class="mb-0">Order #{{ order.order_id|truncatechars:8 }}</h6>
+                            <small class="text-muted">{{ order.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'shipped' %}info{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="price-tag">{{ order.grand_total|currency_php }}</strong>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="{% url 'orders:order_detail' order.order_id %}" class="btn btn-outline-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Order Items Preview -->
+                        <div class="col-md-8">
+                            <div class="d-flex flex-wrap">
+                                {% for item in order.items.all|slice:":3" %}
+                                <div class="me-3 mb-2">
+                                    {% if item.product.main_image %}
+                                    <img src="{{ item.product.main_image.url }}" class="rounded thumb-50 obj-cover"
+                                         alt="{{ item.product_name }}">
+                                    {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center rounded thumb-50">
+                                        <i class="fas fa-image text-muted small"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                                
+                                {% if order.items.count > 3 %}
+                                <div class="d-flex align-items-center">
+                                    <span class="text-muted">+{{ order.items.count|add:"-3" }} more</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="mb-0">
+                                <strong>{{ order.total_items }} item{{ order.total_items|pluralize }}</strong>
+                                {% if order.items.count > 0 %}
+                                - {{ order.items.first.product_name }}
+                                {% if order.items.count > 1 %} and {{ order.items.count|add:"-1" }} other{{ order.items.count|add:"-1"|pluralize }}{% endif %}
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <!-- Order Status -->
+                        <div class="col-md-4">
+                            {% if order.status == 'delivered' %}
+                                <p class="text-success mb-1"><i class="fas fa-check-circle me-2"></i>Delivered</p>
+                                <small class="text-muted">{{ order.delivered_at|date:"M d, Y" }}</small>
+                            {% elif order.status == 'shipped' %}
+                                <p class="text-info mb-1"><i class="fas fa-shipping-fast me-2"></i>Shipped</p>
+                                <small class="text-muted">Expected: 3-5 days</small>
+                            {% elif order.status == 'processing' %}
+                                <p class="text-warning mb-1"><i class="fas fa-cog fa-spin me-2"></i>Processing</p>
+                                <small class="text-muted">Preparing for shipment</small>
+                            {% elif order.status == 'cancelled' %}
+                                <p class="text-danger mb-1"><i class="fas fa-times-circle me-2"></i>Cancelled</p>
+                            {% else %}
+                                <p class="text-secondary mb-1"><i class="fas fa-clock me-2"></i>Confirmed</p>
+                                <small class="text-muted">Processing soon</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination would go here if needed -->
+    
+    {% else %}
+    <!-- No Orders -->
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-bag text-muted icon-5xl"></i>
+        <h3 class="mt-3">No orders yet</h3>
+        <p class="text-muted">You haven't placed any orders yet. Start shopping to see your orders here.</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+            <i class="fas fa-shopping-cart me-2"></i>Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

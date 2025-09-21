@@ -1,0 +1,53 @@
+ORDER CONFIRMATION - FURNITURE STORE
+=======================================
+
+Thank you for your order!
+
+Order Details
+-------------
+Order ID: {{ order.order_id }}
+Order Date: {{ order.created_at|date:"F d, Y" }}
+Customer: {{ order.customer_name }}
+
+Items Ordered
+-------------
+{% for item in order.items.all %}{{ item.product_name }}
+Quantity: {{ item.quantity }} × ${{ item.price }} = ${{ item.total_price }}
+
+{% endfor %}
+
+Order Summary
+-------------
+Subtotal: ${{ order.total_amount }}
+Shipping: {% if order.shipping_cost > 0 %}{{{ order.shipping_cost }}{% else %}FREE{% endif %}
+Tax: ${{ order.tax_amount }}
+---------
+Total: ${{ order.grand_total }}
+
+Shipping Address
+----------------
+{{ order.shipping_first_name }} {{ order.shipping_last_name }}
+{{ order.shipping_address }}
+{{ order.shipping_city }}, {{ order.shipping_postal_code }}
+{{ order.shipping_country }}
+
+Payment Information
+-------------------
+Payment Method: {{ order.get_payment_method_display }}
+Payment Status: {{ order.get_payment_status_display }}
+
+{% if order.payment_method == 'cod' %}
+CASH ON DELIVERY: Payment will be collected when your order is delivered.
+{% endif %}
+
+Track Your Order
+----------------
+Visit: http://localhost:8000{% url 'orders:order_detail' order.order_id %}
+
+Thank you for shopping with Furniture Store!
+
+If you have any questions, please contact us at info@furniturestore.com
+
+Furniture Store
+123 Furniture St, City, State 12345
+Phone: +1 (555) 123-4567
